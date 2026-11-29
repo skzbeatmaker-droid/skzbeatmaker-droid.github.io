@@ -4,6 +4,6 @@
 // 3. Copie ici « Project URL » et la clé « anon public » (Project Settings → API)
 // Laisse vide pour désactiver la fonction Amis.
 window.P90D_CONFIG = {
-  supabaseUrl: '',   // ex. 'https://abcdefgh.supabase.co'
-  supabaseKey: ''    // ex. 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
+  supabaseUrl: 'https://osbwwwsufrempmjkgbse.supabase.co',   // ex. 'https://abcdefgh.supabase.co'
+  supabaseKey: 'sb_publishable_NS9LQ1sfM-VYLbYK70Um0g_5Y1F6-Ph'    // ex. 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
 };
