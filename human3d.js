@@ -34,20 +34,20 @@ const FS = `
     float g2 = 1.0 - smoothstep(0.0, 0.08, abs(fract((vB.x * 0.8 + vB.z) * 52.0) - 0.5) - 0.42);
     float grid = max(g1 * 0.75, g2 * 0.4);
     float ax = abs(vB.x), front = smoothstep(0.0, 0.05, vB.z), back = 1.0 - smoothstep(-0.06, 0.0, vB.z);
-    float pecs  = (1.0 - smoothstep(.7, 1.0, length((vec2(ax, vB.y) - vec2(.085, 1.335)) / vec2(.085, .075)))) * front;
-    float delts = 1.0 - smoothstep(.7, 1.0, length((vec2(ax, vB.y) - vec2(.235, 1.42)) / vec2(.065, .085)));
-    float tri   = (1.0 - smoothstep(.7, 1.0, length((vec2(ax, vB.y) - vec2(.255, 1.26)) / vec2(.06, .13)))) * back;
+    float pecs  = (1.0 - smoothstep(.7, 1.0, length((vec2(ax, vB.y) - vec2(.095, 1.335)) / vec2(.1, .08)))) * front;
+    float delts = 1.0 - smoothstep(.7, 1.0, length((vec2(ax, vB.y) - vec2(.25, 1.415)) / vec2(.075, .095)));
+    float tri   = (1.0 - smoothstep(.7, 1.0, length((vec2(ax, vB.y) - vec2(.27, 1.26)) / vec2(.07, .14)))) * back;
     float core  = (1.0 - smoothstep(.75, 1.0, length((vec2(ax, vB.y) - vec2(0.0, 1.09)) / vec2(.115, .16)))) * front;
     float hi = max(max(pecs * uPecs, delts * uDelts), max(tri * uTri, core * uCore));
     float L = 0.0;
     L += band(vB.x, .003) * win(vB.y, .95, 1.42, .01) * front;                          // ligne médiane
-    L += band(vB.y - (1.255 + 1.25 * vB.x * vB.x), .004) * step(ax, .17) * front;          // bas des pectoraux
+    L += band(vB.y - (1.255 + 1.25 * vB.x * vB.x), .004) * step(ax, .19) * front;          // bas des pectoraux
     L += band(vB.y - 1.19, .003) * step(ax, .075) * front;                                  // abdos
     L += band(vB.y - 1.13, .003) * step(ax, .075) * front;
     L += band(vB.y - 1.07, .003) * step(ax, .075) * front;
     L += band(ax - .075, .003) * win(vB.y, .97, 1.24, .01) * front;                         // bords des abdos
     L += band(vB.y - (.93 + 1.5 * (ax - .02)), .004) * win(ax, .02, .14, .01) * front;      // pli de l'aine
-    L += band(ax - .2, .003) * win(vB.y, 1.34, 1.48, .01);                                  // deltoïdes
+    L += band(ax - .215, .003) * win(vB.y, 1.34, 1.48, .01);                                  // deltoïdes
     L += band(vB.y - (1.43 - 1.6 * ax * ax), .003) * step(ax, .16) * front;                 // clavicules
     L = min(L, 1.0);
     float lit = 1.0 - smoothstep(uCharge - 0.01, uCharge + 0.01, h);
@@ -63,7 +63,7 @@ const FS = `
 
 let GEO = null;
 function loadBody(){
-  if(!GEO) GEO = fetch(new URL('./vendor/body.bin?v=9', import.meta.url).href).then(r=>r.arrayBuffer()).then(buf=>{
+  if(!GEO) GEO = fetch(new URL('./vendor/body.bin?v=10', import.meta.url).href).then(r=>r.arrayBuffer()).then(buf=>{
     const dv = new DataView(buf), nv = dv.getUint32(0,true), nt = dv.getUint32(4,true);
     const pos = new Float32Array(buf.slice(8, 8+nv*12)), idx = new Uint16Array(buf.slice(8+nv*12, 8+nv*12+nt*6));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeVertexNormals();
