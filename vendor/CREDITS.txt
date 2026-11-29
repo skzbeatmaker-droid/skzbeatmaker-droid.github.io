@@ -1,0 +1,4 @@
+three.module.min.js — three.js r158, licence MIT (voir three.LICENSE).
+body.bin — corps 3D dérivé du maillage de base MakeHuman (makehumancommunity/makehuman),
+           cibles « caucasian-male-young » et « universal-male-young-maxmuscle-* » ; ces ressources
+           ont été publiées sous licence CC0 (domaine public) en septembre 2020.

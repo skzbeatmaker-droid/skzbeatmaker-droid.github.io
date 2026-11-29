@@ -1,11 +1,12 @@
 // P90D Service Worker — cache de l'app pour un usage 100 % hors-ligne
-const CACHE = 'p90d-v4';
+const CACHE = 'p90d-v6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './config.js',
-  './vendor/three.min.js',
+  './vendor/three.module.min.js',
+  './vendor/body.bin',
   './human3d.js',
   './icons/icon.svg',
   './icons/icon-192.png',

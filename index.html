@@ -12,8 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="P90D">
 <script src="config.js"></script>
-<script src="vendor/three.min.js"></script>
-<script src="human3d.js"></script>
+<script type="module" src="human3d.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -598,6 +597,20 @@ nav button.on::before{background:rgba(250,204,21,.13)}
 .toast{border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.7)}
 .pring{background:radial-gradient(circle,rgba(9,9,11,.75) 55%,transparent 56%);border-radius:50%}
 .pring b{letter-spacing:-.03em}
+.cal{display:block!important}
+.calnav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.calt{flex:1;text-align:center}.calt b{display:block;font-size:17px}.calt span{font-size:12px;color:#8a8a93}
+.calbtn{width:40px;height:40px;border-radius:12px;background:#17171b;color:var(--y);font-size:24px;font-weight:800;border:1px solid #26262c}
+.calbtn:disabled{opacity:.25}
+.cal>.calhd,.cal>.calg{aspect-ratio:auto;background:none;border-radius:0;cursor:default;transform:none!important;font-size:inherit;box-shadow:none}
+.cal>.calhd,.cal>.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.cal>.calhd{margin-bottom:7px}.calhd span{text-align:center;font-size:11px;font-weight:800;color:#6b6b73}
+.calg i{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#2e2e34}
+.cal .calg div{aspect-ratio:1;border-radius:12px;background:#17171b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;color:#a1a1aa;position:relative;cursor:pointer}
+.cal .calg div b{font-size:15px;line-height:1}.cal .calg div small{font-size:9px;font-weight:700;opacity:.6;line-height:1}
+.cal .calg .done{background:var(--y);color:#111}
+.cal .calg .miss{background:#1a1012;color:#7b4444}
+.cal .calg .mob::after{bottom:4px;right:4px;width:6px;height:6px}
 </style>
 </head>
 <body>
@@ -633,8 +646,9 @@ nav button.on::before{background:rgba(250,204,21,.13)}
         <div class="stat"><b id="stTotal">0</b><span>Pompes</span></div>
       </div>
       <div class="endline" id="endLine"></div>
-      <h2>Calendrier 90 jours</h2>
+      <h2>Calendrier</h2>
       <div class="card">
+        <div class="calnav" id="calNav"></div>
         <div class="cal" id="cal"></div>
         <div class="legend">
           <span><i style="background:var(--y)"></i>Validé</span>
@@ -2006,8 +2020,36 @@ $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 
 function chipsHTML(m){ return m.map(x=>`<span class="chip">${MUSCLES[x]}</span>`).join(''); }
 
+var CALM=null;
+const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function renderCal(k){
+  k = k || today(); const start = S.startDate || k, end = addDays(start,89);
+  const months = []; { let y=+start.slice(0,4), m=+start.slice(5,7); const ey=+end.slice(0,4), em=+end.slice(5,7); while(y<ey || (y===ey && m<=em)){ months.push([y,m]); m++; if(m>12){m=1;y++;} } }
+  if(CALM===null || CALM<0 || CALM>=months.length){ const ky=+k.slice(0,4), km=+k.slice(5,7); CALM = Math.max(0, months.findIndex(([y,m])=>y===ky&&m===km)); if(k>end) CALM = months.length-1; }
+  const [y,m] = months[CALM], pad=n=>String(n).padStart(2,'0');
+  const first = new Date(y,m-1,1), nd = new Date(y,m,0).getDate(), off = (first.getDay()+6)%7;
+  let h = '<div class="calhd">'+['L','M','M','J','V','S','D'].map(d=>`<span>${d}</span>`).join('')+'</div><div class="calg">';
+  for(let i=0;i<off;i++) h += '<i></i>';
+  let inProg = 0, doneM = 0;
+  for(let d=1; d<=nd; d++){
+    const dk = `${y}-${pad(m)}-${pad(d)}`, i = diffDays(start, dk);
+    if(i<0 || i>89){ h += `<i class="out">${d}</i>`; continue; }
+    inProg++; const r = S.days[dk]; let cl = '';
+    if(r && r.completed){ cl='done'; doneM++; } else if(r && recTotal(r)>0) cl='part'; else if(dk<k) cl='miss';
+    if(dk===k) cl += ' today';
+    if(+S.settings.mobEvery>0 && (i+1)%(+S.settings.mobEvery)===0) cl += ' mob';
+    h += `<div class="${cl}" data-k="${dk}" role="button" aria-label="Jour ${i+1}"><b>${d}</b><small>J${i+1}</small></div>`;
+  }
+  h += '</div>';
+  $('#calNav').innerHTML = `<button class="calbtn" id="calPrev" ${CALM===0?'disabled':''} aria-label="Mois précédent">‹</button><div class="calt"><b>${MOIS[m-1]} ${y}</b><span>Mois ${CALM+1}/${months.length} · ${doneM}/${inProg} jours validés</span></div><button class="calbtn" id="calNext" ${CALM===months.length-1?'disabled':''} aria-label="Mois suivant">›</button>`;
+  $('#cal').innerHTML = h;
+  $$('#cal div[data-k]').forEach(c=>c.onclick=()=>openDay(c.dataset.k));
+  $('#calPrev').onclick = ()=>{ if(CALM>0){ CALM--; renderCal(); } };
+  $('#calNext').onclick = ()=>{ if(CALM<months.length-1){ CALM++; renderCal(); } };
+}
 var HF = {key:null};
 var H3 = {home:null, spl:null, homeFail:false};
+window.addEventListener('h3ready', ()=>{ H3.homeFail = false; HF.key = null; if(cur==='home') renderHome(); });
 function make3D(cv, opt){ try{ if(!window.Human3D || !cv) return null; const t = document.createElement('canvas'); if(!(t.getContext('webgl2') || t.getContext('webgl'))) return null; return new Human3D(cv, opt); }catch(e){ return null; } }
 function renderHome(){
   const k = today(), n = dayNum(k), rec = S.days[k], tg = target();
@@ -2024,7 +2066,7 @@ function renderHome(){
   $('#homeCount').innerHTML = `${recTotal(rec)}<small>/${tg}</small>`;
   { const I = musclePct(buildPlan()), lv = .08 + .92*Math.min(1, recTotal(rec)/tg), key = JSON.stringify(I)+lv.toFixed(3);
     if(!H3.home && !H3.homeFail){ H3.home = make3D($('#home3d'), {spin:.45, muscles:I, charge:lv, dist:4.7}); if(!H3.home) H3.homeFail = true; }
-    if(H3.home){ $('#homeFlipW').style.display = 'none'; H3.home.setMuscles(I); H3.home.charge = lv; }
+    if(H3.home){ $('#homeFlipW').style.display = 'none'; $('#home3d').style.display = ''; H3.home.setMuscles(I); H3.home.charge = lv; }
     else { $('#home3d').style.display = 'none'; if(HF.key!==key){ HF.key = key; $('#homeFlip').innerHTML = `<div class="face f">${anatomySVG('front', I, {level:lv})}</div><div class="face b">${anatomySVG('back', I, {level:lv})}</div>`; } } }
   const plan = buildPlan(); const nb = rec&&rec.done ? Math.max(0, rec.done.findIndex((d,i)=>d<(plan[i]?plan[i].reps:0))) : 0;
   $('#homeChips').innerHTML = chipsHTML((plan[nb]||plan[0]).muscles);
@@ -2038,16 +2080,7 @@ function renderHome(){
   else $('#homeStart').innerHTML = rec&&rec.completed ? '✓ Séance du jour validée — refaire' : (recTotal(rec)>0 ? '▶ Reprendre la séance' : '▶ Démarrer la séance du jour');
   $('#stDay').textContent = Math.min(90,Math.max(1,n)); $('#stStreak').textContent = streak();
   $('#stTotal').textContent = Object.values(S.days).reduce((a,r)=>a+recTotal(r),0);
-  const start = S.startDate || k; let h = '';
-  for(let i=0;i<90;i++){
-    const dk = addDays(start,i), r = S.days[dk]; let cl = '';
-    if(r && r.completed) cl='done'; else if(r && recTotal(r)>0) cl='part'; else if(dk<k) cl='miss';
-    if(dk===k) cl += ' today';
-    if(+S.settings.mobEvery>0 && (i+1)%(+S.settings.mobEvery)===0) cl += ' mob';
-    h += `<div class="${cl}" data-k="${dk}" role="button" aria-label="Jour ${i+1}">${i+1}</div>`;
-  }
-  $('#cal').innerHTML = h;
-  $$('#cal div').forEach(c=>c.onclick=()=>openDay(c.dataset.k));
+  renderCal(k);
   renderTips();
   const sk = startKey(), ek = endKey(), left = diffDays(k, ek), pct = Math.min(100, Math.max(0, 100*(diffDays(sk,k)+1)/90));
   { const el = $('#endLine'); if(el) el.innerHTML = `Fin du programme : <b>${fmtDate(ek,true)}</b> · ${left>0 ? `encore ${left} j` : left===0 ? 'dernier jour 🏁' : 'terminé 🏆'}`; }
@@ -2623,7 +2656,9 @@ function runSplash(){
   $('#splGo').onclick = end; el.onclick = ()=>end();
   setTimeout(end, 3600);
 }
-runSplash();
+// l'intro attend le moteur 3D (module) quelques instants
+if(S.settings.intro!==false){ $('#splash').style.display = 'flex'; let go = false; const start = ()=>{ if(go) return; go = true; runSplash(); };
+  if(window.Human3D) start(); else { window.addEventListener('h3ready', start, {once:true}); setTimeout(start, 1500); } }
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
