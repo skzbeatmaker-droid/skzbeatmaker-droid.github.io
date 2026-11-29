@@ -63,7 +63,7 @@ const FS = `
 
 let GEO = null;
 function loadBody(){
-  if(!GEO) GEO = fetch(new URL('./vendor/body.bin?v=10', import.meta.url).href).then(r=>r.arrayBuffer()).then(buf=>{
+  if(!GEO) GEO = fetch(new URL('./vendor/body.bin?v=11', import.meta.url).href).then(r=>r.arrayBuffer()).then(buf=>{
     const dv = new DataView(buf), nv = dv.getUint32(0,true), nt = dv.getUint32(4,true);
     const pos = new Float32Array(buf.slice(8, 8+nv*12)), idx = new Uint16Array(buf.slice(8+nv*12, 8+nv*12+nt*6));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeVertexNormals();

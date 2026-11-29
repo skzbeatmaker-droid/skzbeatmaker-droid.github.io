@@ -1,13 +1,13 @@
 // P90D Service Worker — cache de l'app pour un usage 100 % hors-ligne
-const CACHE = 'p90d-v10';
+const CACHE = 'p90d-v11';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './config.js',
   './vendor/three.module.min.js',
-  './vendor/body.bin?v=10',
-  './human3d.js?v=10',
+  './vendor/body.bin?v=11',
+  './human3d.js?v=11',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html'))
     );
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (e) => {
   }
   // config.js : réseau d'abord (pour prendre en compte une nouvelle configuration)
   if (/\/(config|human3d)\.js$/.test(new URL(req.url).pathname)) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
+    e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
     return;
   }
   const host = new URL(req.url).hostname;
