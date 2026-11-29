@@ -11,6 +11,9 @@ const VS = `
     // respiration : la cage thoracique se gonfle légèrement
     float chest = smoothstep(1.05, 1.3, p.y) * (1.0 - smoothstep(1.42, 1.52, p.y));
     p.xz *= 1.0 + uBreath * 0.018 * chest;
+    #ifdef OCC
+    p -= normal * 0.012;
+    #endif
     vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz;
     vN = normalize(mat3(modelMatrix) * normal);
     vV = normalize(cameraPosition - w.xyz);
@@ -23,7 +26,7 @@ const FS = `
   float band(float d, float w){ return 1.0 - smoothstep(0.0, w, abs(d)); }
   float win(float x, float a, float b, float e){ return smoothstep(a-e, a+e, x) * (1.0 - smoothstep(b-e, b+e, x)); }
   void main(){
-    vec3 N = normalize(vN);
+    vec3 N = normalize(vN + vec3(1e-5));
     float fr = pow(1.0 - abs(dot(N, normalize(vV))), 2.0);
     float h = clamp(vB.y / 1.8, 0.0, 1.0);
     vec3 col = mix(uBot, uTop, h);
@@ -47,7 +50,7 @@ const FS = `
     L += band(ax - .2, .003) * win(vB.y, 1.34, 1.48, .01);                                  // deltoïdes
     L += band(vB.y - (1.43 - 1.6 * ax * ax), .003) * step(ax, .16) * front;                 // clavicules
     L = min(L, 1.0);
-    float lit = smoothstep(uCharge + 0.01, uCharge - 0.01, h);
+    float lit = 1.0 - smoothstep(uCharge - 0.01, uCharge + 0.01, h);
     float edge = (1.0 - smoothstep(0.0, 0.008, abs(h - uCharge))) * step(0.01, uCharge) * step(uCharge, 0.99);
     float hl = 0.6 + 0.4 * lit;
     float pulse = 0.75 + 0.25 * sin(uTime * 4.0);
@@ -55,7 +58,7 @@ const FS = `
     float a = (0.06 + fr * 0.95 + grid * 0.28 + L * 0.6) * (0.62 + 0.38 * lit);
     a += hi * hl * 0.45 * pulse;
     c = mix(c, uHiCol, edge * 0.5); a += edge * 0.25;
-    gl_FragColor = vec4(c * a, a);
+    a = clamp(a, 0.0, 1.0); gl_FragColor = vec4(clamp(c, 0.0, 1.0) * a, a);
   }`;
 
 let GEO = null;
@@ -87,9 +90,7 @@ class Human3D {
         uTop:{value:new THREE.Color('#67e8f9')}, uBot:{value:new THREE.Color('#a78bfa')}, uHiCol:{value:new THREE.Color('#FACC15')} } });
     this.ready = loadBody().then(g=>{
       const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2;
-      const occ = new THREE.Mesh(g, new THREE.ShaderMaterial({ colorWrite:false, depthWrite:true, uniforms:this.mat.uniforms,
-        vertexShader:`uniform float uBreath; void main(){ vec3 p = position; float chest = smoothstep(1.05, 1.3, p.y) * (1.0 - smoothstep(1.42, 1.52, p.y)); p.xz *= 1.0 + uBreath * 0.018 * chest; p -= normal * 0.006; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-        fragmentShader:`void main(){ gl_FragColor = vec4(0.0); }` })); occ.renderOrder = 1;
+      const occ = new THREE.Mesh(g, new THREE.ShaderMaterial({ colorWrite:false, depthWrite:true, defines:{OCC:1}, uniforms:this.mat.uniforms, vertexShader:VS, fragmentShader:'void main(){ gl_FragColor = vec4(0.0); }' })); occ.renderOrder = 1;
       this.root.add(occ); this.root.add(m); this.body = m;
     }).catch(()=>{ this.failed = true; });
     this.setMuscles(this.I);

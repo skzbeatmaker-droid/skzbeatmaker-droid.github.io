@@ -1,5 +1,5 @@
 // P90D Service Worker — cache de l'app pour un usage 100 % hors-ligne
-const CACHE = 'p90d-v7';
+const CACHE = 'p90d-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './config.js',
   './vendor/three.module.min.js',
   './vendor/body.bin',
-  './human3d.js',
+  './human3d.js?v=8',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // config.js : réseau d'abord (pour prendre en compte une nouvelle configuration)
-  if (new URL(req.url).pathname.endsWith('/config.js')) {
+  if (/\/(config|human3d)\.js$/.test(new URL(req.url).pathname)) {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
     return;
   }
