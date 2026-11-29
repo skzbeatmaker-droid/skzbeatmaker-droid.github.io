@@ -1,5 +1,5 @@
 // P90D Service Worker — cache de l'app pour un usage 100 % hors-ligne
-const CACHE = 'p90d-v6';
+const CACHE = 'p90d-v7';
 const ASSETS = [
   './',
   './index.html',

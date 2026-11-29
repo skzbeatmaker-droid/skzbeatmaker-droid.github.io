@@ -49,11 +49,12 @@ const FS = `
     L = min(L, 1.0);
     float lit = smoothstep(uCharge + 0.01, uCharge - 0.01, h);
     float edge = (1.0 - smoothstep(0.0, 0.008, abs(h - uCharge))) * step(0.01, uCharge) * step(uCharge, 0.99);
+    float hl = 0.6 + 0.4 * lit;
     float pulse = 0.75 + 0.25 * sin(uTime * 4.0);
-    vec3 c = mix(col, uHiCol, min(1.0, hi * 1.5) * (0.55 + 0.45 * lit));
-    float a = (0.06 + fr * 0.95 + grid * 0.28 + L * 0.6) * (0.4 + 0.6 * lit);
-    a += hi * lit * 0.45 * pulse;
-    c = mix(c, vec3(1.0), edge * 0.6); a += edge * 0.5;
+    vec3 c = mix(col, uHiCol, min(1.0, hi * 1.5) * 0.9);
+    float a = (0.06 + fr * 0.95 + grid * 0.28 + L * 0.6) * (0.62 + 0.38 * lit);
+    a += hi * hl * 0.45 * pulse;
+    c = mix(c, uHiCol, edge * 0.5); a += edge * 0.25;
     gl_FragColor = vec4(c * a, a);
   }`;
 
@@ -74,8 +75,8 @@ class Human3D {
     this.r = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
     this.r.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
     this.scene = new THREE.Scene();
-    this.cam = new THREE.PerspectiveCamera(28, 1, .1, 50);
-    this.cam.position.set(0, 1.0, this.opt.dist); this.cam.lookAt(0, .88, 0);
+    this.cam = new THREE.PerspectiveCamera(28, 1, 1.5, 9);
+    this.cam.position.set(0, .95, this.opt.dist); this.cam.lookAt(0, .8, 0);
     this.yaw = 0; this.drag = 0; this.charge = this.opt.charge; this.t = 0; this.I = this.opt.muscles || {};
     this.root = new THREE.Group(); this.scene.add(this.root);
     const ringM = (c, o)=>new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:o, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false});
@@ -86,7 +87,9 @@ class Human3D {
         uTop:{value:new THREE.Color('#67e8f9')}, uBot:{value:new THREE.Color('#a78bfa')}, uHiCol:{value:new THREE.Color('#FACC15')} } });
     this.ready = loadBody().then(g=>{
       const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2;
-      const occ = new THREE.Mesh(g, new THREE.MeshBasicMaterial({colorWrite:false, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1})); occ.renderOrder = 1;
+      const occ = new THREE.Mesh(g, new THREE.ShaderMaterial({ colorWrite:false, depthWrite:true, uniforms:this.mat.uniforms,
+        vertexShader:`uniform float uBreath; void main(){ vec3 p = position; float chest = smoothstep(1.05, 1.3, p.y) * (1.0 - smoothstep(1.42, 1.52, p.y)); p.xz *= 1.0 + uBreath * 0.018 * chest; p -= normal * 0.006; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+        fragmentShader:`void main(){ gl_FragColor = vec4(0.0); }` })); occ.renderOrder = 1;
       this.root.add(occ); this.root.add(m); this.body = m;
     }).catch(()=>{ this.failed = true; });
     this.setMuscles(this.I);
