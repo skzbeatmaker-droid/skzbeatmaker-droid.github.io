@@ -63,7 +63,7 @@ const FS = `
 
 let GEO = null;
 function loadBody(){
-  if(!GEO) GEO = fetch(new URL('./vendor/body.bin', import.meta.url).href).then(r=>r.arrayBuffer()).then(buf=>{
+  if(!GEO) GEO = fetch(new URL('./vendor/body.bin?v=9', import.meta.url).href).then(r=>r.arrayBuffer()).then(buf=>{
     const dv = new DataView(buf), nv = dv.getUint32(0,true), nt = dv.getUint32(4,true);
     const pos = new Float32Array(buf.slice(8, 8+nv*12)), idx = new Uint16Array(buf.slice(8+nv*12, 8+nv*12+nt*6));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeVertexNormals();
@@ -85,13 +85,13 @@ class Human3D {
     const ringM = (c, o)=>new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:o, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false});
     const r1 = new THREE.Mesh(new THREE.RingGeometry(.42,.44,96), ringM(0xFACC15,.55)); r1.rotation.x = -Math.PI/2; this.root.add(r1);
     const r2 = new THREE.Mesh(new THREE.RingGeometry(.2,.46,96), ringM(0x67e8f9,.06)); r2.rotation.x = -Math.PI/2; this.root.add(r2);
-    this.mat = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:FS, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    this.mat = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:FS, transparent:true, depthWrite:false, depthTest:false, side:THREE.FrontSide, blending:THREE.AdditiveBlending,
       uniforms:{ uTime:{value:0}, uBreath:{value:0}, uCharge:{value:1}, uPecs:{value:0}, uDelts:{value:0}, uTri:{value:0}, uCore:{value:0},
         uTop:{value:new THREE.Color('#67e8f9')}, uBot:{value:new THREE.Color('#a78bfa')}, uHiCol:{value:new THREE.Color('#FACC15')} } });
     this.ready = loadBody().then(g=>{
       const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2;
-      const occ = new THREE.Mesh(g, new THREE.ShaderMaterial({ colorWrite:false, depthWrite:true, defines:{OCC:1}, uniforms:this.mat.uniforms, vertexShader:VS, fragmentShader:'void main(){ gl_FragColor = vec4(0.0); }' })); occ.renderOrder = 1;
-      this.root.add(occ); this.root.add(m); this.body = m;
+      
+      this.root.add(m); this.body = m;
     }).catch(()=>{ this.failed = true; });
     this.setMuscles(this.I);
     let lx = null;
