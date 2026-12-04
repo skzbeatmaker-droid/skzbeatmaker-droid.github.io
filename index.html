@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="P90D">
 <script src="config.js"></script>
-<script type="module" src="human3d.js?v=14"></script>
+<script type="module" src="human3d.js?v=15"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -636,6 +636,15 @@ nav button.on::before{background:rgba(250,204,21,.13)}
 .drw{display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.05)}.drw .drow{border-top:0;flex:1;min-width:0}
 .dchk{flex:none;width:44px;height:44px;margin-right:8px;border-radius:12px;border:1.5px solid #3a3a42;color:#55555c;font-weight:900;font-size:18px;background:transparent}
 .dchk.on{background:#22c55e;border-color:#22c55e;color:#06210f}
+
+.repg{background:#121214;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px 10px 6px;margin:10px 0 0}
+.rgh{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a8a93;margin:0 4px 6px}
+.rg{display:flex;gap:12px;align-items:center;padding:8px 8px;border-radius:10px;border-left:3px solid transparent;transition:background .35s,border-color .35s;opacity:.6}
+.rg.on{background:color-mix(in srgb,var(--pc) 16%,transparent);border-left-color:var(--pc);opacity:1}
+.rgs{flex:none;width:46px;font-weight:900;font-size:17px;color:var(--pc)}.rgs i{font-style:normal;margin-left:3px}
+.rg b{display:block;font-size:14px;color:#fafafa}.rg p{margin:1px 0 0;font-size:12.5px;line-height:1.35;color:#a1a1aa}
+#sesLive #lvTempo,#sesLive .tleg,#dPh{display:none}
+.big .st{font-size:12px!important;letter-spacing:.14em!important;max-width:46vw!important}
 </style>
 </head>
 <body>
@@ -790,7 +799,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="grp"><button class="prow" id="rowHist"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="pt">Statistiques & historique</span><span class="pv" id="sumHist"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-train"><span class="pic" style="--ic:#FACC15"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span><span class="pt">Entraînement</span><span class="pv" id="sumTrain"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-seance"><span class="pic" style="--ic:#A78BFA"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span class="pt">Séance personnalisée</span><span class="pv" id="sumSeance"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="grp-t">Application</div>
       <div class="grp"><button class="prow" data-p="pp-son"><span class="pic" style="--ic:#F97316"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span class="pt">Son & guidage</span><span class="pv" id="sumSon"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-muscle"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span><span class="pt">Prendre du muscle</span><span class="pv" id="sumMuscle"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-data"><span class="pic" style="--ic:#9a9aa3"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><span class="pt">Données & compte</span><span class="pv" id="sumData"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 14</p>
+      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 15</p>
       <p class="pfoot">P90D · 90 pompes / 90 jours · fonctionne hors-ligne</p>
     </section>
   </main>
@@ -1660,7 +1669,7 @@ function tick(dt){
   else if(W.state==='await'){ W.p = 0; }
   else if(W.state==='preview'){
     const tp = B.tempo, T = tp.reduce((a,b)=>a+b,0) || 1;
-    W.demoT = (W.demoT + dt) % T;
+    W.demoT = (W.demoT + dt*DEMO_SPEED) % T;
     const ph = phaseAt(tp, W.demoT), sec = Math.floor(ph.local);
     if(ph.idx!==W.dphase){ W.dphase = ph.idx; W.dsec = 0; if(ph.idx===0) W.side *= -1;
       if(W.demoSound){ if(ph.idx===0) SND.down(); else if(ph.idx===1) SND.bottom(); else if(ph.idx===2) SND.up(); else { SND.rep(); if(B.o.tap) SND.tap(); } } }
@@ -1810,6 +1819,7 @@ function nextExercise(){
 }
 // Couleur du tempo : 0 descente (bleu) · 1/3 maintien (violet) · 2 effort (orange)
 const COL = {effort:'#F97316', control:'#38BDF8', hold:'#A78BFA', idle:'#FACC15'};
+const DEMO_SPEED = .5; // la démo tourne au ralenti pour avoir le temps de comprendre
 function phaseKind(i, B){ if(i===1||i===3) return 'hold'; if(i!==0 && i!==2) return 'idle'; const eff = (B && B.effort==='down') ? 0 : 2; return i===eff ? 'effort' : 'control'; }
 function phaseColor(i, B){ return COL[phaseKind(i, B)]; }
 const KIND_CLS = {effort:'ce', control:'cc', hold:'ch', idle:''};
@@ -1834,6 +1844,13 @@ function phaseExplain(i, B, st){
   return {c, ic:'━', t:`${K} · isométrique en haut`, p: B.o.tap
       ? `Planche haute, bassin immobile : <em>touche une épaule à chaque bip</em>.`
       : `Bras tendus sans verrouiller les coudes, <em>gainage serré</em>. Reprends ton souffle.`};
+}
+// Guide fixe d'une répétition : les 4 temps restent affichés, seul le temps en cours s'allume
+function repGuideHTML(B){
+  const rows = B.tempo.map((sec,i)=>{ if(!sec) return ''; const e = phaseExplain(i, B, null), kind = phaseKind(i, B);
+    const tip = e.p.replace(/<[^>]+>/g,'').split(/\.\s/)[0].replace(/\.$/,'');
+    return `<div class="rg ${KIND_CLS[kind]}" data-i="${i}" style="--pc:${COL[kind]}"><span class="rgs">${sec}s<i>${PHASES[i].ic}</i></span><div><b>${PHASES[i].short}${kind==='effort'?' ⚡':''}</b><p>${esc(tip)}.</p></div></div>`; }).join('');
+  return `<div class="rgh">Une répétition</div>${rows}`;
 }
 function setExp(el, e){ if(!el) return; el.style.setProperty('--pc', e.c); el.innerHTML = `<span class="pi">${e.ic}</span><div><b>${e.t}</b><p>${e.p}</p></div>`; }
 // Silhouette anatomique originale P90D (face / dos), dessinée à la main en SVG.
@@ -2208,7 +2225,7 @@ function updateLive(){
   }
   else if(W.state==='await'){ st = 'SÉRIE FINIE · VALIDE'; }
   else if(W.state==='rest'){ st = `REPOS · suivant : ${W.plan[W.b+1]?W.plan[W.b+1].name.toUpperCase():''}`; num = `<span class="rest-ring">${Math.ceil(W.rest)}</span><small>s</small>`; }
-  else if(W.state==='preview'){ const d = W.dphase>=0?W.dphase:0; st = 'DÉMO · ' + PHASES[d].lbl; if(d===3&&B.o.tap) st='DÉMO · TOUCHE D\'ÉPAULE'; if(d===1&&B.o.release) st='DÉMO · MAINS DÉCOLLÉES'; }
+  else if(W.state==='preview'){ st = 'DÉMO AU RALENTI'; }
   setTxt('lvNum', num, true); setTxt('lvState', st);
   setTxt('cPause', W.paused ? '▶ Reprendre' : '⏸ Pause');
   const pv = W.state==='preview'; if(liveCache.pv!==pv){ liveCache.pv = pv; $('#prevPanel').style.display = pv?'block':'none'; $('#liveCtrls').style.display = pv?'none':'block'; }
@@ -2227,7 +2244,10 @@ function updateLive(){
   const showVal = W.state==='await'; if(liveCache.bv!==showVal){ liveCache.bv=showVal; $('#bigVal').style.display = showVal?'flex':'none'; }
   const ph = W.state==='work' ? W.phase : W.state==='preview' ? W.dphase : -1;
   { const key = W.state+':'+ph+':'+(B.o.tap&&ph===3?Math.floor(W.local||0)%2:0)+':'+W.b;
-    if(liveCache.exp!==key){ liveCache.exp = key; setExp($('#lvExp'), phaseExplain(ph, B, (W.state==='work'||W.state==='preview') ? null : W.state)); } }
+    const moving = W.state==='work' || W.state==='preview';
+    if(moving){ const gk = 'g:'+W.b; if(liveCache.exp!==gk){ liveCache.exp = gk; $('#lvExp').className = 'repg'; $('#lvExp').removeAttribute('style'); $('#lvExp').innerHTML = repGuideHTML(B); }
+      if(liveCache.gph!==ph){ liveCache.gph = ph; $$('#lvExp .rg').forEach(r=>r.classList.toggle('on', +r.dataset.i===ph)); } }
+    else if(liveCache.exp!==key){ liveCache.exp = key; liveCache.gph = null; const e = $('#lvExp'); e.className = 'pexp'; e.style.margin = '10px 0 0'; setExp(e, phaseExplain(ph, B, W.state)); } }
   if(liveCache.ph!==ph){ liveCache.ph = ph; const col = phaseColor(ph, B); $('#lvState').style.color = ph<0 ? '' : col; $$('#lvTempo div').forEach((d,i)=>d.classList.toggle('act', i===ph)); }
   const segs = $$('#lvSegs b');
   W.plan.forEach((p,i)=>{ const w = Math.round(100*Math.min(1,(W.done[i]||0)/p.reps)); if(segs[i] && liveCache['s'+i]!==w){ liveCache['s'+i]=w; segs[i].style.width = w+'%'; } });
@@ -2518,11 +2538,11 @@ function frame(now){
     }
     if(DET.open){
       const B = DET.B, tp = B.tempo, T = tp.reduce((a,b)=>a+b,0)||1;
-      DET.t += dt; if(DET.t>=T){ DET.t-=T; DET.rep++; }
+      DET.t += dt*DEMO_SPEED; if(DET.t>=T){ DET.t-=T; DET.rep++; }
       const ph = phaseAt(tp, DET.t);
       holoDet.draw(t, dt, ph.p, .35 + .65*((DET.rep%B.reps)+DET.t/T)/B.reps, B.muscles, B.o, DET.rep%2?1:-1, fxFor(B.o, ph.idx, ph.local, tp), phaseColor(ph.idx, B));
       if(DET.ph!==ph.idx){ DET.ph = ph.idx; $$('#dPh div').forEach((d,i)=>d.classList.toggle('act',i===ph.idx));
-        let lbl = PHASES[ph.idx].lbl; if(ph.idx===1&&B.o.release) lbl='MAINS DÉCOLLÉES'; if(ph.idx===3&&B.o.tap) lbl='TOUCHE D\'ÉPAULE'; $('#dPhase').textContent = lbl; $('#dPhase').style.color = phaseColor(ph.idx, B); setExp($('#dExp'), phaseExplain(ph.idx, B)); }
+        let lbl = PHASES[ph.idx].lbl; if(ph.idx===1&&B.o.release) lbl='MAINS DÉCOLLÉES'; if(ph.idx===3&&B.o.tap) lbl='TOUCHE D\'ÉPAULE'; $('#dPhase').textContent = lbl; $('#dPhase').style.color = phaseColor(ph.idx, B); { const e = $('#dExp'); if(e.dataset.k!==B.key+B.tempo){ e.dataset.k = B.key+B.tempo; e.className = 'repg'; e.removeAttribute('style'); e.innerHTML = repGuideHTML(B); } e.querySelectorAll('.rg').forEach(r=>r.classList.toggle('on', +r.dataset.i===ph.idx)); } }
     }
     if(cur==='home' && false){
       const plan = buildPlan(), rec = S.days[today()];
