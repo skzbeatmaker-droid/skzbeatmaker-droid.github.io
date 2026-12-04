@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="P90D">
 <script src="config.js"></script>
-<script type="module" src="human3d.js?v=16"></script>
+<script type="module" src="human3d.js?v=17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -808,7 +808,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="grp"><button class="prow" id="rowHist"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="pt">Statistiques & historique</span><span class="pv" id="sumHist"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-train"><span class="pic" style="--ic:#FACC15"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span><span class="pt">Entraînement</span><span class="pv" id="sumTrain"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-seance"><span class="pic" style="--ic:#A78BFA"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span class="pt">Séance personnalisée</span><span class="pv" id="sumSeance"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="grp-t">Application</div>
       <div class="grp"><button class="prow" data-p="pp-son"><span class="pic" style="--ic:#F97316"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span class="pt">Son & guidage</span><span class="pv" id="sumSon"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-muscle"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span><span class="pt">Prendre du muscle</span><span class="pv" id="sumMuscle"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-data"><span class="pic" style="--ic:#9a9aa3"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><span class="pt">Données & compte</span><span class="pv" id="sumData"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 16</p>
+      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 17</p>
       <p class="pfoot">P90D · 90 pompes / 90 jours · fonctionne hors-ligne</p>
     </section>
   </main>
@@ -1205,7 +1205,7 @@ function merge(d, s){
   o.dayMode = (s.dayMode && typeof s.dayMode==='object') ? s.dayMode : {};
   o.onboarded = !!s.onboarded || !!(s.profile && s.profile.prenom);
   o.days = s.days && typeof s.days==='object' ? s.days : {};
-  o.sport = s.sport==='tractions' ? 'tractions' : 'pompes';
+  o.sport = s.sport==='tractions' ? 'tractions' : 'pompes'; o.lbSport = s.lbSport==='tractions' ? 'tractions' : 'pompes';
   o.other = (s.other && typeof s.other==='object') ? s.other : {};
   return o;
 }
@@ -2763,14 +2763,22 @@ async function sb(path, opt={}){
   const c = cloud(), r = await fetch(c.supabaseUrl.replace(/\/$/,'') + '/rest/v1/' + path, Object.assign({}, opt, {headers: Object.assign({apikey:c.supabaseKey, 'Content-Type':'application/json'}, /^eyJ/.test(c.supabaseKey) ? {Authorization:'Bearer '+c.supabaseKey} : {}, opt.headers||{})}));
   if(!r.ok){ const e = new Error('HTTP '+r.status); e.status = r.status; throw e; } const t = await r.text(); return t ? JSON.parse(t) : null;
 }
-function myStats(){ return withSport('pompes', myStatsRaw); }
+function myStats(){
+  const o = withSport('pompes', myStatsRaw), has = isTr() || !!S.other.tractions;
+  const t = has ? withSport('tractions', myStatsRaw) : null;
+  Object.assign(o, {tr_day: t ? t.day : 0, tr_today: t ? t.today : 0, tr_target: t ? t.target : 0, tr_total: t ? t.total : 0, tr_streak: t ? t.streak : 0});
+  if(TRCOL===false){ ['tr_day','tr_today','tr_target','tr_total','tr_streak'].forEach(k=>delete o[k]); }
+  return o;
+}
+var TRCOL = null; // false si la base n'a pas encore les colonnes tractions
 function myStatsRaw(){ const rec = S.days[today()]; return {id:uid(), code:myCode(), name:(S.profile.prenom||'Anonyme').slice(0,24), day:Math.min(90,Math.max(1,dayNum())), today:recTotal(rec), target:(rec&&rec.target)||target(), total:Object.values(S.days).reduce((a,r)=>a+recTotal(r),0), streak:streak(), done_days:Object.values(S.days).filter(r=>r.completed).length, level:S.level, updated_at:new Date().toISOString()}; }
 var syncT = null;
 function scheduleSync(){ if(!hasCloud() || !S || !S.onboarded) return; clearTimeout(syncT); syncT = setTimeout(pushMe, 2500); }
 async function pushMe(){
   if(!hasCloud() || !S.profile.prenom) return false;
-  try{ await sb('p90d_players?on_conflict=id', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(myStats())}); return true; }
-  catch(e){ if(e.status===409){ S.fcode = newCode(); save(); try{ await sb('p90d_players?on_conflict=id', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(myStats())}); return true; }catch(_){} } return false; }
+  try{ await sb('p90d_players?on_conflict=id', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(myStats())}); if(TRCOL===null) TRCOL = true; return true; }
+  catch(e){ if(e.status===400 && TRCOL!==false){ TRCOL = false; return pushMe(); }
+    if(e.status===409){ S.fcode = newCode(); save(); try{ await sb('p90d_players?on_conflict=id', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(myStats())}); return true; }catch(_){} } return false; }
 }
 var FR = {friends:[], incoming:[], outgoing:[], err:null, loading:false, loaded:false};
 async function loadFriends(){
@@ -2826,9 +2834,12 @@ async function invite(){
   try{ await navigator.clipboard.writeText(text + '\n' + url); toast('Lien d\'invitation copié 📋'); }catch(e){ toast(url); }
 }
 function ago(iso){ const m = Math.round((Date.now() - new Date(iso).getTime())/60000); if(!(m>=0)) return ''; if(m<2) return 'à l\'instant'; if(m<60) return `il y a ${m} min`; const h = Math.round(m/60); if(h<24) return `il y a ${h} h`; return `il y a ${Math.round(h/24)} j`; }
-function frRow(p,i,me){ return (()=>{ const done = p.today >= p.target, pct = Math.min(100, Math.round(100*p.today/(p.target||90)));
+function lbView(p){ if((S.lbSport||'pompes')==='pompes') return p; return Object.assign({}, p, {day:p.tr_day||1, today:p.tr_today||0, target:p.tr_target||0, total:p.tr_total||0, streak:p.tr_streak||0}); }
+function lbSwHTML(){ const t = (S.lbSport||'pompes')==='tractions'; return `<div class="seg lbsw"><button data-lb="pompes" class="${t?'':'on'}">Pompes</button><button data-lb="tractions" class="${t?'on':''}">Tractions</button></div>${t && TRCOL===false ? '<p class="fmt-note" style="margin:6px 2px 0">Classement tractions pas encore activé dans la base (petit script SQL à lancer).</p>' : ''}`; }
+function bindLb(){ $$('#frBody [data-lb]').forEach(b=>b.onclick=()=>{ S.lbSport = b.dataset.lb; save(); renderFriends(); }); }
+function frRow(p,i,me,unit){ unit = unit || 'pompes'; return (()=>{ const done = p.target>0 && p.today >= p.target, pct = p.target>0 ? Math.min(100, Math.round(100*p.today/p.target)) : 0;
     return `<div class="frow ${p.id===me?'me':''}" data-id="${esc(p.id)}"><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span><span class="fav">${esc((p.name||'?').charAt(0).toUpperCase())}</span>
-      <div class="ft"><b>${esc(p.name)}${p.id===me?' <i>toi</i>':''}</b><span>Jour ${p.day}/90 · 🔥 ${p.streak} j · ${p.total} pompes</span><div class="fbar"><b style="width:${pct}%" class="${done?'ok':''}"></b></div><small>${done?'Séance du jour validée':`Aujourd'hui : ${p.today}/${p.target}`}${p.id!==me && p.updated_at ? ' · '+ago(p.updated_at) : ''}</small></div>
+      <div class="ft"><b>${esc(p.name)}${p.id===me?' <i>toi</i>':''}</b><span>Jour ${p.day}/90 · 🔥 ${p.streak} j · ${p.total} ${unit}</span><div class="fbar"><b style="width:${pct}%" class="${done?'ok':''}"></b></div><small>${!p.target?'Pas encore commencé':done?'Séance du jour validée':`Aujourd'hui : ${p.today}/${p.target}`}${p.id!==me && p.updated_at ? ' · '+ago(p.updated_at) : ''}</small></div>
       <span class="ftd ${done?'ok':''}">${done?'✓':pct+'%'}</span></div>`; })(); }
 /* ---------- GROUPES : un lien d'invitation, tout le groupe se voit ---------- */
 var GR = {list:[], members:{}, err:null, loaded:false, loading:false};
@@ -2891,15 +2902,17 @@ function groupsHTML(){
   if(!GR.list.length) return `<div class="frhero"><div class="frico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8 0 4.8 1.4 5.5 4.3"/></svg></div><h3>Crée ton groupe</h3><p>Donne-lui un nom, envoie le lien à tes potes : tous ceux qui l'ouvrent rejoignent le groupe et vous voyez tous la progression de tout le monde.</p></div>${GR.loading && !GR.loaded ? '<p class="fmt-note" style="text-align:center">Chargement…</p>' : create}`;
   const g = GR.list.find(x=>x.code===S.grSel) || GR.list[0];
   const mem = (GR.members[g.code]||[]).map(p=>p.id===me ? meRow : p);
-  const board = mem.sort((x,y)=>(y.streak-x.streak) || (y.total-x.total));
+  const unit = (S.lbSport||'pompes')==='tractions' ? 'tractions' : 'pompes';
+  const board = mem.map(lbView).sort((x,y)=>(y.streak-x.streak) || (y.total-x.total));
   const chips = GR.list.length>1 ? `<div class="grchips">${GR.list.map(x=>`<button class="${x.code===g.code?'on':''}" data-g="${x.code}">${esc(x.name)}</button>`).join('')}</div>` : '';
   return `${chips}<div class="frme grhead"><div><small>Groupe · ${board.length} membre${board.length>1?'s':''}</small><b>${esc(g.name)}</b></div><button class="btn btn-y btn-s" id="grInv">Inviter</button></div>
     <div class="grp-t" style="display:flex;justify-content:space-between;align-items:center">Classement du groupe<button class="frref sm" id="grRef" aria-label="Actualiser"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
-    <div class="frlist">${board.map((p,i)=>frRow(p,i,me)).join('')}</div>
+    ${lbSwHTML()}<div class="frlist" style="margin-top:8px">${board.map((p,i)=>frRow(p,i,me,unit)).join('')}</div>
     ${board.length<2 ? '<p class="fmt-note" style="text-align:center;margin-top:10px">Tu es seul pour l\'instant : touche « Inviter » et envoie le lien à tes amis.</p>' : '<p class="fmt-note" style="text-align:center;margin-top:10px">Classement par série de jours, puis par total.</p>'}
     <details class="opts grmore"><summary>Autre groupe</summary>${create}<button class="btn btn-g btn-s grleave" id="grLeave">Quitter « ${esc(g.name)} »</button></details>`;
 }
 function bindGroups(){
+  bindLb();
   const c = $('#grCreate'); if(c){ c.onclick = ()=>createGroup($('#grName').value); $('#grName').onkeydown = e=>{ if(e.key==='Enter') createGroup($('#grName').value); }; }
   const g = GR.list.find(x=>x.code===S.grSel) || GR.list[0];
   if($('#grInv')) $('#grInv').onclick = ()=>shareGroup(g);
@@ -2919,18 +2932,19 @@ function renderFriends(){
   const bindTabs = ()=>$$('#frBody [data-ft]').forEach(b=>b.onclick=()=>{ S.frTab = b.dataset.ft; save(); renderFriends(); if(S.frTab==='groupes') loadGroups(); else loadFriends(); });
   if(S.frTab==='groupes'){ el.innerHTML = tabsH + groupsHTML(); bindTabs(); bindGroups(); return; }
   const me = uid(), meRow = Object.assign(myStats(), {id:me});
-  const board = [meRow, ...FR.friends].sort((x,y)=>(y.streak-x.streak) || (y.total-x.total));
-  const row = (p,i)=>frRow(p,i,me);
+  const unit = (S.lbSport||'pompes')==='tractions' ? 'tractions' : 'pompes';
+  const board = [meRow, ...FR.friends].map(lbView).sort((x,y)=>(y.streak-x.streak) || (y.total-x.total));
+  const row = (p,i)=>frRow(p,i,me,unit);
   const req = FR.incoming.map(p=>`<div class="freq"><span class="fav">${esc(p.name.charAt(0).toUpperCase())}</span><div class="ft"><b>${esc(p.name)}</b><span>veut t'ajouter en ami</span></div><button class="btn btn-y btn-s" data-acc="${esc(p.id)}">Accepter</button><button class="frx" data-ref="${esc(p.id)}" aria-label="Refuser">✕</button></div>`).join('');
   el.innerHTML = tabsH + `<div class="frme"><div><small>Ton code ami</small><b>${myCode()}</b></div><button class="frref" id="frCopy" aria-label="Copier le code"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg></button><button class="btn btn-y btn-s" id="frInv">Inviter</button></div>
     <div class="frjoin"><input type="text" id="frCode" placeholder="Code d'un ami" autocapitalize="characters" autocomplete="off" maxlength="8"><button class="btn btn-g btn-s" id="frAdd">Ajouter</button></div>
     ${req ? `<div class="grp-t">Demandes reçues</div><div class="frlist">${req}</div>` : ''}
     ${FR.err ? `<div class="card frnote"><p>${esc(FR.err)}</p></div>` : ''}
     <div class="grp-t" style="display:flex;justify-content:space-between;align-items:center">Classement<button class="frref sm" id="frRef" aria-label="Actualiser"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
-    <div class="frlist">${board.map(row).join('')}</div>
+    ${lbSwHTML()}<div class="frlist" style="margin-top:8px">${board.map(row).join('')}</div>
     ${!FR.friends.length ? `<p class="fmt-note" style="text-align:center;margin-top:10px">${FR.loading && !FR.loaded ? 'Chargement…' : 'Aucun ami pour l\'instant : touche « Inviter » ou ajoute un code.'}</p>` : `<p class="fmt-note" style="text-align:center;margin-top:10px">Classement par série de jours, puis par total. Touche un ami pour le retirer.</p>`}
     ${FR.outgoing.length ? `<div class="grp-t">En attente</div><div class="frpend">${FR.outgoing.map(p=>`<span>${esc(p.name)} · demande envoyée</span>`).join('')}</div>` : ''}`;
-  bindTabs(); $('#frInv').onclick = invite; $('#frRef').onclick = loadFriends;
+  bindTabs(); bindLb(); $('#frInv').onclick = invite; $('#frRef').onclick = loadFriends;
   $('#frCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(myCode()); toast('Code copié 📋'); }catch(e){ toast(myCode()); } };
   $('#frAdd').onclick = ()=>addFriend($('#frCode').value, false);
   $('#frCode').onkeydown = e=>{ if(e.key==='Enter') addFriend($('#frCode').value, false); };
