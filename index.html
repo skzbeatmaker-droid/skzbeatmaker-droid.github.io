@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="P90D">
 <script src="config.js"></script>
-<script type="module" src="human3d.js?v=18"></script>
+<script type="module" src="human3d.js?v=19"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -657,6 +657,8 @@ nav button.on::before{background:rgba(250,204,21,.13)}
 .cal .calg div.dk{color:#111}
 .cal .calg div.half b,.cal .calg div.half small{text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .cal .calg div.today{box-shadow:0 0 0 2px #fafafa}
+
+#homeDayOther{margin-top:14px}
 </style>
 </head>
 <body>
@@ -683,6 +685,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="card iosb" id="iosBanner" style="display:none"></div>
       <div class="card todaycard" id="todayCard"></div>
       <div id="homeDay"></div>
+      <div id="homeDayOther"></div>
       <button class="btn btn-y" id="homeStart">▶ Démarrer la séance du jour</button>
       <div class="xtra-slot" id="homeExtra"></div>
       <div class="sp8"></div>
@@ -813,7 +816,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="grp"><button class="prow" id="rowHist"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="pt">Statistiques & historique</span><span class="pv" id="sumHist"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-train"><span class="pic" style="--ic:#FACC15"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span><span class="pt">Entraînement</span><span class="pv" id="sumTrain"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-seance"><span class="pic" style="--ic:#A78BFA"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span class="pt">Séance personnalisée</span><span class="pv" id="sumSeance"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="grp-t">Application</div>
       <div class="grp"><button class="prow" data-p="pp-son"><span class="pic" style="--ic:#F97316"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span class="pt">Son & guidage</span><span class="pv" id="sumSon"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-muscle"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span><span class="pt">Prendre du muscle</span><span class="pv" id="sumMuscle"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-data"><span class="pic" style="--ic:#9a9aa3"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><span class="pt">Données & compte</span><span class="pv" id="sumData"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 18</p>
+      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 19</p>
       <p class="pfoot">P90D · 90 pompes / 90 jours · fonctionne hors-ligne</p>
     </section>
   </main>
@@ -1243,6 +1246,8 @@ function swapData(sp){
   const nxt = S.other[sp] || sportBlank(sp); S.other[S.sport] = keep; delete S.other[sp];
   SPORT_KEYS.forEach(k=>S[k] = nxt[k]); if(!S.days) S.days = {}; if(!S.dayMode) S.dayMode = {}; if(!LEVELS[S.level]) S.level = 'int'; S.sport = sp;
 }
+var RLOCK = false;
+function inSport(sp, fn){ if(sp===S.sport) return fn(); RLOCK = true; try{ withSport(sp, fn); } finally { RLOCK = false; } save(); renderHome(); renderSession(); }
 function withSport(sp, fn){ const cur = S.sport; if(cur===sp) return fn(); const existed = !!S.other[sp]; swapData(sp); try{ return fn(); } finally { swapData(cur); if(!existed) delete S.other[sp]; } }
 async function setSport(sp){
   if(S.sport===sp) return; if(typeof W!=='undefined' && W.on){ toast('Termine la séance en cours d\'abord'); return; }
@@ -1835,11 +1840,11 @@ function setMode(m){
   S.settings.mode = m; if(S.dayMode) delete S.dayMode[today()]; save(); if(cur==='session') renderSession(); renderHome(); syncModeSeg();
   toast(m==='journee' ? 'Mode par défaut : ☀️ sur la journée' : 'Mode par défaut : ⚡ intense');
 }
-function renderDayView(plan, rec, sel='#dayView', compact=false){
-  const el = $(sel); if(!el) return;
+function renderDayView(plan, rec, sel='#dayView', compact=false, sp=null){
+  const el = $(sel); if(!el) return; const other = sp && sp!==S.sport, run = f => other ? inSport(sp, f) : f();
   const n = plan.length, cs = curSlot(), done = i => rec && rec.done && (rec.done[i]||0) >= plan[i].reps;
   const tot = plan.reduce((a,b,i)=>a+(done(i)?b.reps:0),0), tg = plan.reduce((a,b)=>a+b.reps,0);
-  let h = compact ? `<div class="dayh"><b>Aujourd'hui</b><span><b>${tot}</b> / ${tg}</span></div>`
+  let h = compact ? `<div class="dayh"><b>${sp ? (sp==='tractions'?'Tractions':'Pompes')+' · aujourd\'hui' : 'Aujourd\'hui'}</b><span><b>${tot}</b> / ${tg}</span></div>`
     : `<div class="daytot"><span><b>${tot}</b> / ${tg} ${noun()}</span><button class="rem" data-act="ics">🔔 Rappels</button></div>`;
   SLOTS.forEach((sl,si)=>{
     const idx = plan.map((b,i)=>i).filter(i=>slotOf(i,n)===si); if(!idx.length) return;
@@ -1856,12 +1861,12 @@ function renderDayView(plan, rec, sel='#dayView', compact=false){
     h += `</div>`;
   });
   el.innerHTML = h;
-  el.querySelectorAll('.inf').forEach(b=>b.onclick=()=>openDetail(buildPlan(), +b.dataset.i));
-  el.querySelectorAll('.val').forEach(b=>b.onclick=()=>toggleSet(+b.dataset.i));
-  el.querySelectorAll('[data-act=all]').forEach(b=>b.onclick=()=>validateSlot(+b.dataset.s));
-  el.querySelectorAll('[data-act=guide]').forEach(b=>b.onclick=()=>guideSlot(+b.dataset.s));
+  el.querySelectorAll('.inf').forEach(b=>b.onclick=()=>{ const pl = other ? withSport(sp, ()=>buildPlan()) : buildPlan(); openDetail(pl, +b.dataset.i); });
+  el.querySelectorAll('.val').forEach(b=>b.onclick=()=>run(()=>toggleSet(+b.dataset.i)));
+  el.querySelectorAll('[data-act=all]').forEach(b=>b.onclick=()=>run(()=>validateSlot(+b.dataset.s)));
+  el.querySelectorAll('[data-act=guide]').forEach(b=>b.onclick=()=>{ if(other){ setSport(sp).then(()=>guideSlot(+b.dataset.s)); } else guideSlot(+b.dataset.s); });
   el.querySelectorAll('[data-act=ics]').forEach(b=>b.onclick=exportICS);
-  el.querySelectorAll('.slot.fold .sh').forEach(h2=>h2.onclick=()=>show('session'));
+  el.querySelectorAll('.slot.fold .sh').forEach(h2=>h2.onclick=()=>{ if(other) setSport(sp); show('session'); });
 }
 /* ---------- Séries en plus (bonus libre dans la journée) ---------- */
 function addExtra(n, k){
@@ -2280,6 +2285,7 @@ window.addEventListener('h3ready', ()=>{ H3.homeFail = false; HF.key = null; if(
 function make3D(cv, opt){ try{ if(!window.Human3D || !cv) return null; const t = document.createElement('canvas'); if(!(t.getContext('webgl2') || t.getContext('webgl'))) return null; return new Human3D(cv, opt); }catch(e){ return null; } }
 function restCardHTML(){ return `<div class="th"><b>Tractions · jour de repos 😴</b><span class="tag g">1 jour sur 2</span></div><p class="fmt-note" style="margin:6px 0 10px">Les dorsaux et les biceps récupèrent aujourd'hui : prochaine séance <b>demain</b>. Tu peux quand même noter des séries en plus.</p><button class="btn btn-g btn-s trnow">Faire la séance aujourd'hui quand même</button>`; }
 function renderHome(){
+  if(RLOCK) return;
   renderExtra('#homeExtra'); bindSportSw($('#sportSwHome'));
   const k = today(), n = dayNum(k), rec = S.days[k], tg = target();
   $('#dayBadge').innerHTML = n>90 ? 'Terminé 🏆' : `Jour ${Math.max(1,n)}<small>/90</small>`;
@@ -2303,7 +2309,11 @@ function renderHome(){
     let top = true; try{ top = window.top === window; }catch(e){ top = false; }
     if(ios && !standalone && top && !S.iosHide){ b.style.display = 'flex'; b.innerHTML = `<span style="font-size:26px">📲</span><div><b>Installer P90D sur ton iPhone</b>Touche le bouton Partager <span style="font-size:15px">⬆︎</span> puis « Sur l'écran d'accueil ».</div><button class="x" id="iosX" aria-label="Masquer">✕</button>`; $('#iosX').onclick = ()=>{ S.iosHide = true; save(); b.style.display = 'none'; }; }
     else b.style.display = 'none'; }
-  { const jr2 = modeFor()==='journee', rest = trRest(); $('#homeDay').style.display = jr2 && !rest ? 'block' : 'none'; $('#todayCard').style.display = jr2 && !rest ? 'none' : 'block'; $('#homeStart').style.display = jr2 || rest ? 'none' : 'flex'; if(jr2 && !rest) renderDayView(buildPlan(), rec, '#homeDay', true);
+  { const o = isTr() ? 'pompes' : 'tractions', el = $('#homeDayOther');
+    const showO = withSport(o, ()=> (o==='pompes' || !!S.startDate || Object.keys(S.days).length>0) && !trRest());
+    if(showO){ const d = withSport(o, ()=>({plan:buildPlan(), rec:S.days[today()]})); el.style.display = 'block'; renderDayView(d.plan, d.rec, '#homeDayOther', true, o); }
+    else { el.style.display = 'none'; el.innerHTML = ''; } }
+  { const jr2 = modeFor()==='journee', rest = trRest(); $('#homeDay').style.display = jr2 && !rest ? 'block' : 'none'; $('#todayCard').style.display = jr2 && !rest ? 'none' : 'block'; $('#homeStart').style.display = jr2 || rest ? 'none' : 'flex'; if(jr2 && !rest) renderDayView(buildPlan(), rec, '#homeDay', true, S.sport);
     if(rest){ $('#todayCard').innerHTML = restCardHTML(); const b = $('#todayCard .trnow'); if(b) b.onclick = trShiftToday; } }
   if(modeFor()==='journee'){ const pl = buildPlan(), n = pl.length; const sd = [0,1,2].filter(si=>{ const idx = pl.map((b,i)=>i).filter(i=>slotOf(i,n)===si); return idx.length && idx.every(i=>rec&&rec.done&&(rec.done[i]||0)>=pl[i].reps); }).length;
     $('#homeStart').innerHTML = rec&&rec.completed ? `✅ Journée validée — ${tg}/${tg}` : `☀️ Mes séries du jour · ${sd}/3 moments validés`; }
@@ -2317,6 +2327,7 @@ function renderHome(){
 }
 
 function renderSession(){
+  if(RLOCK) return;
   renderExtra('#sesExtra'); bindSportSw($('#sportSwSes'));
   { const tr = isTr(); $('#fmtSes').style.display = $('#fmtNoteSes').style.display = tr ? 'none' : ''; const h2 = $('#fmtSes').previousElementSibling; if(h2) h2.style.display = tr ? 'none' : ''; }
   if(W.on){ $('#sesPlan').style.display='none'; $('#sesLive').style.display='block'; renderLiveStatic(); return; }
