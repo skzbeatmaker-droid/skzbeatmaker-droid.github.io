@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="P90D">
 <script src="config.js"></script>
-<script type="module" src="human3d.js?v=19"></script>
+<script type="module" src="human3d.js?v=20"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -179,7 +179,9 @@ nav button.on{color:var(--y)}
 .imc b{color:var(--y);font-size:16px}
 .done-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(250,204,21,.2),rgba(250,204,21,.05));border:1px solid rgba(250,204,21,.4);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
 .done-banner span{font-size:22px}
-.det{max-height:94dvh;overflow-y:auto;padding-top:14px}
+.det{max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-top:14px;position:relative}
+.modal{overflow-y:auto}
+.sheetx{position:relative;float:right;z-index:3;width:40px;height:40px;margin:-4px -4px 0 8px;border-radius:50%;background:#26262c;color:#fafafa;font-size:16px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .det .grab{width:42px;height:5px;border-radius:9px;background:#333;margin:0 auto 12px}
 .det h3{font-size:24px;line-height:1.15}
 .det .lvlb{display:inline-block;font-size:11px;font-weight:800;color:#111;background:var(--y);border-radius:99px;padding:3px 9px;margin:6px 0 10px}
@@ -816,7 +818,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="grp"><button class="prow" id="rowHist"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="pt">Statistiques & historique</span><span class="pv" id="sumHist"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-train"><span class="pic" style="--ic:#FACC15"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span><span class="pt">Entraînement</span><span class="pv" id="sumTrain"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-seance"><span class="pic" style="--ic:#A78BFA"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span class="pt">Séance personnalisée</span><span class="pv" id="sumSeance"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="grp-t">Application</div>
       <div class="grp"><button class="prow" data-p="pp-son"><span class="pic" style="--ic:#F97316"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span class="pt">Son & guidage</span><span class="pv" id="sumSon"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-muscle"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span><span class="pt">Prendre du muscle</span><span class="pv" id="sumMuscle"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-data"><span class="pic" style="--ic:#9a9aa3"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><span class="pt">Données & compte</span><span class="pv" id="sumData"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 19</p>
+      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 20</p>
       <p class="pfoot">P90D · 90 pompes / 90 jours · fonctionne hors-ligne</p>
     </section>
   </main>
@@ -912,6 +914,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
 
 <div class="modal" id="dayModal"><div class="sheet det" id="dayBody"></div></div>
 <div class="modal" id="detModal"><div class="sheet det">
+  <button class="sheetx" aria-label="Fermer" onclick="closeDetail()">✕</button>
   <div class="grab"></div>
   <h3 id="dTitle">Pompes</h3>
   <div><span class="lvlb" id="dLvl"></span> <span class="dif" id="dDiff"></span> <span class="muted" id="dBase"></span></div>
@@ -1886,7 +1889,7 @@ function renderExtra(sel, k){
   const el = $(sel); if(!el) return; k = k || today(); const rec = S.days[k], xs = (rec && rec.extra) || [], sum = recExtra(rec);
   el.innerHTML = `<div class="card xtra"><div class="xh"><div><b>Séries en plus</b><small>${sum ? `${xs.length} série${xs.length>1?'s':''} · <b>+${sum}</b> ${noun()}${k===today()?' aujourd\'hui':''}` : 'Tu en as fait plus ? Ajoute-les ici.'}</small></div></div>
     ${xs.length ? `<div class="xlist">${xs.map((x,i)=>`<span class="xchip">+${x.n}<small>${esc(x.t||'')}</small><button data-xd="${i}" aria-label="Supprimer cette série">✕</button></span>`).join('')}</div>` : ''}
-    <div class="xbtns">${(isTr()?[3,5,10]:[10,20,30]).map(v=>`<button data-xa="${v}">+${v}</button>`).join('')}<div class="xcus"><input type="number" inputmode="numeric" min="1" max="500" placeholder="Autre" aria-label="Nombre de pompes"><button class="xok" aria-label="Ajouter">✓</button></div></div></div>`;
+    <div class="xbtns">${(isTr()?[3,5,10]:[10,20,30]).map(v=>`<button data-xa="${v}">+${v}</button>`).join('')}<div class="xcus"><input type="number" inputmode="numeric" min="1" max="500" placeholder="Nb" aria-label="Nombre"><button class="xok" aria-label="Ajouter">✓</button></div></div></div>`;
   el.querySelectorAll('[data-xa]').forEach(b=>b.onclick=()=>addExtra(+b.dataset.xa, k));
   el.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>delExtra(+b.dataset.xd, k));
   const inp = el.querySelector('.xcus input'), go = ()=>{ if(inp.value) addExtra(inp.value, k); };
@@ -2626,10 +2629,10 @@ function setDone(k, idxs, on){
 }
 function openDay(k){
   if(trRest(k)){ const tk = today();
-    $('#dayBody').innerHTML = `<div class="grab"></div><div class="dhead"><div><small>Tractions</small><h3>${parseKey(k).toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})}</h3></div><span class="dst">Repos</span></div>
+    $('#dayBody').innerHTML = `<button class="sheetx" aria-label="Fermer" onclick="closeDay()">✕</button><div class="grab"></div><div class="dhead"><div><small>Tractions</small><h3>${parseKey(k).toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})}</h3></div><span class="dst">Repos</span></div>
       <p class="fmt-note">Jour de repos pour les tractions (1 jour sur 2).</p>${k<=tk ? '<div id="dayExtra" style="margin-top:12px"></div>' : ''}<div class="sp8"></div><button class="btn btn-g btn-s" id="dayClose">Fermer</button>`;
     $('#dayClose').onclick = closeDay; if($('#dayExtra')) renderExtra('#dayExtra', k);
-    const same = DAYK===k && $('#dayModal').classList.contains('on'); DAYK = k; $('#dayModal').classList.add('on'); if(!same) $('#dayBody').scrollTop = 0; return; }
+    const same = DAYK===k && $('#dayModal').classList.contains('on'); DAYK = k; $('#dayModal').classList.add('on'); modalPush('day', closeDay); if(!same) $('#dayBody').scrollTop = 0; return; }
   const plan = buildPlan(k), n = plan.length, r = S.days[k], tk = today(), dn = Math.max(1, dayNum(k));
   const ph = progPhase(k), mob = isMobDay(k), tg = plan.reduce((a,b)=>a+b.reps,0);
   const dur = Math.round((plan.reduce((a,b)=>a+b.reps*b.tempo.reduce((x,y)=>x+y,0),0) + restSec()*(n-1))/60);
@@ -2643,7 +2646,7 @@ function openDay(k){
     SLOTS.forEach((sl,si)=>{ const idx = plan.map((b,i)=>i).filter(i=>slotOf(i,n)===si); if(!idx.length) return;
       list += `<div class="dslot">${sl.ic} ${sl.n} · ${fmtH(slotTime(si))} · ${idx.reduce((a,i)=>a+plan[i].reps,0)} ${noun()}</div>` + idx.map(i=>row(plan[i],i)).join(''); });
   } else list = plan.map(row).join('');
-  $('#dayBody').innerHTML = `<div class="grab"></div>
+  $('#dayBody').innerHTML = `<button class="sheetx" aria-label="Fermer" onclick="closeDay()">✕</button><div class="grab"></div>
     <div class="dhead"><div><small>Jour ${dn} / 90</small><h3>${parseKey(k).toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})}</h3></div>${status}</div>
     ${tags.length ? `<div class="dtags">${tags.map(x=>`<span>${x}</span>`).join('')}</div>` : ''}
     <div class="dsum"><span><b>${tg}</b> ${noun()}</span><span><b>${n}</b> séries</span><span>≈ <b>${dur}</b> min</span><span>${modeFor(k)==='journee'?'☀️ Journée':'⚡ Intense'}</span></div>
@@ -2664,10 +2667,22 @@ function openDay(k){
   if($('#dayGo')) $('#dayGo').onclick = ()=>{ closeDay(); if(modeFor()==='journee') show('session'); else startSession(); };
   // pas de « Commencer à cette série » pour un autre jour que aujourd'hui
   const same = DAYK===k && $('#dayModal').classList.contains('on'); DAYK = k;
-  $('#dayModal').classList.add('on'); if(!same) $('#dayBody').scrollTop = 0;
+  $('#dayModal').classList.add('on'); modalPush('day', closeDay); if(!same) $('#dayBody').scrollTop = 0;
+}
+/* Fermer les fenêtres : bouton retour du téléphone + glisser vers le bas */
+const MSTACK = [];
+function modalPush(id, close){ if(MSTACK.length && MSTACK[MSTACK.length-1].id===id) return; MSTACK.push({id, close}); try{ history.pushState({p90dModal:id}, ''); }catch(e){} }
+function modalPop(id){ const i = MSTACK.map(m=>m.id).lastIndexOf(id); if(i<0) return; MSTACK.splice(i,1); try{ if(history.state && history.state.p90dModal===id) history.back(); }catch(e){} }
+window.addEventListener('popstate', ()=>{ const m = MSTACK.pop(); if(m){ m.fromBack = true; m.close(true); } });
+function swipeClose(sheet, close){
+  let y0 = null, dy = 0;
+  sheet.addEventListener('touchstart', e=>{ y0 = sheet.scrollTop<=0 ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+  sheet.addEventListener('touchmove', e=>{ if(y0===null) return; dy = e.touches[0].clientY - y0; if(dy>0 && sheet.scrollTop<=0){ sheet.style.transform = `translateY(${dy*.6}px)`; } else { sheet.style.transform = ''; } }, {passive:true});
+  sheet.addEventListener('touchend', ()=>{ const go = y0!==null && dy>110 && sheet.scrollTop<=0; sheet.style.transform = ''; y0 = null; if(go) close(); }, {passive:true});
 }
 var DAYK = null;
-function closeDay(){ $('#dayModal').classList.remove('on'); DAYK = null; }
+function closeDay(back){ if(!$('#dayModal').classList.contains('on')) return; $('#dayModal').classList.remove('on'); DAYK = null; if(back!==true) modalPop('day'); }
+swipeClose($('#dayBody'), ()=>closeDay());
 $('#dayModal').addEventListener('click', e=>{ if(e.target.id==='dayModal') closeDay(); });
 function openDetail(plan, i){
   const B = plan[i], v = VARIANTS[B.key], d = DETAILS[B.key] || DETAILS.normal;
@@ -2690,9 +2705,10 @@ function openDetail(plan, i){
   const live = W.on;
   $('#dStart').style.display = (live || (DAYK && DAYK!==today())) ? 'none' : 'flex';
   if(live){ DET.wasPaused = W.paused; W.paused = true; }
-  $('#detModal').classList.add('on'); $('#detModal .det').scrollTop = 0;
+  $('#detModal').classList.add('on'); modalPush('det', closeDetail); $('#detModal .det').scrollTop = 0;
 }
-function closeDetail(){ DET.open = false; $('#detModal').classList.remove('on'); if(W.on) W.paused = DET.wasPaused; }
+function closeDetail(back){ if(!$('#detModal').classList.contains('on')) return; DET.open = false; $('#detModal').classList.remove('on'); if(W.on) W.paused = DET.wasPaused; if(back!==true) modalPop('det'); }
+swipeClose($('#detModal .det'), ()=>closeDetail());
 $('#dClose').onclick = closeDetail;
 $('#detModal').addEventListener('click', e=>{ if(e.target.id==='detModal') closeDetail(); });
 $('#dStart').onclick = ()=>{ closeDay(); const i = DET.i; closeDetail(); startSession(i); };
