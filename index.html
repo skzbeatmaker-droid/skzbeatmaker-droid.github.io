@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="P90D">
 <script src="config.js"></script>
-<script type="module" src="human3d.js?v=17"></script>
+<script type="module" src="human3d.js?v=18"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -578,7 +578,7 @@ h2{font-size:11.5px;letter-spacing:.14em;color:#71717a;font-weight:700;margin:26
 .mobb div{flex:1}.mobb b{display:block;font-size:14.5px}.mobb small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .mobb button{font-size:12px;font-weight:800;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
 .cal{gap:6px}.cal{grid-template-columns:repeat(10,minmax(0,1fr))}.cal div{border-radius:8px;position:relative;min-width:0;padding:0;margin:0}
-.cal .mob::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:#38BDF8}
+.cal .mob::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:#fafafa;opacity:.7}
 .tempo{gap:6px}
 .tempo div{background:#131316;border-color:rgba(255,255,255,.06);border-radius:14px;padding:9px 4px}
 .cue{background:#121214;border-color:rgba(255,255,255,.08);border-radius:14px}
@@ -652,6 +652,11 @@ nav button.on::before{background:rgba(250,204,21,.13)}
 .trlv button{text-align:left;padding:14px 16px;border-radius:14px;background:#17171b;border:1px solid #2a2a31}
 .trlv button b{display:block;font-size:15.5px;color:#fafafa}.trlv button span{display:block;font-size:13px;color:#a1a1aa;margin-top:2px}
 .trlv button:active{border-color:var(--y)}
+
+.cal .calg div{color:#d4d4d8}
+.cal .calg div.dk{color:#111}
+.cal .calg div.half b,.cal .calg div.half small{text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.cal .calg div.today{box-shadow:0 0 0 2px #fafafa}
 </style>
 </head>
 <body>
@@ -693,7 +698,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="card">
         <div class="calnav" id="calNav"></div>
         <div class="cal" id="cal"></div>
-        <div class="legend">
+        <div class="legend" id="calLeg">
           <span><i style="background:var(--y)"></i>Validé</span>
           <span><i style="background:rgba(250,204,21,.25);box-shadow:inset 0 0 0 1px var(--y)"></i>Partiel</span>
           <span><i style="background:#1a1012"></i>Manqué</span>
@@ -808,7 +813,7 @@ nav button.on::before{background:rgba(250,204,21,.13)}
       <div class="grp"><button class="prow" id="rowHist"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="pt">Statistiques & historique</span><span class="pv" id="sumHist"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-train"><span class="pic" style="--ic:#FACC15"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span><span class="pt">Entraînement</span><span class="pv" id="sumTrain"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-seance"><span class="pic" style="--ic:#A78BFA"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span class="pt">Séance personnalisée</span><span class="pv" id="sumSeance"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="grp-t">Application</div>
       <div class="grp"><button class="prow" data-p="pp-son"><span class="pic" style="--ic:#F97316"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span class="pt">Son & guidage</span><span class="pv" id="sumSon"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-muscle"><span class="pic" style="--ic:#4ade80"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span><span class="pt">Prendre du muscle</span><span class="pv" id="sumMuscle"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="prow" data-p="pp-data"><span class="pic" style="--ic:#9a9aa3"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><span class="pt">Données & compte</span><span class="pv" id="sumData"></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 17</p>
+      <p style="text-align:center;font-size:11px;color:#55555c;margin:14px 0 0">P90D · version 18</p>
       <p class="pfoot">P90D · 90 pompes / 90 jours · fonctionne hors-ligne</p>
     </section>
   </main>
@@ -1231,14 +1236,14 @@ function save(){
 })();
 
 /* ---------- Pompes / Tractions : chaque programme a ses propres jours, date de départ et niveau ---------- */
-const SPORT_KEYS = ['days','startDate','level','dayMode','mobSkip'];
+const SPORT_KEYS = ['days','startDate','level','dayMode','mobSkip','trAnchor'];
 function sportBlank(sp){ return {days:{}, startDate:null, level:'int', dayMode:{}, mobSkip:null}; }
 function swapData(sp){
   if(S.sport===sp) return; const keep = {}; SPORT_KEYS.forEach(k=>keep[k] = S[k]);
   const nxt = S.other[sp] || sportBlank(sp); S.other[S.sport] = keep; delete S.other[sp];
   SPORT_KEYS.forEach(k=>S[k] = nxt[k]); if(!S.days) S.days = {}; if(!S.dayMode) S.dayMode = {}; if(!LEVELS[S.level]) S.level = 'int'; S.sport = sp;
 }
-function withSport(sp, fn){ const cur = S.sport; if(cur===sp) return fn(); swapData(sp); try{ return fn(); } finally { swapData(cur); } }
+function withSport(sp, fn){ const cur = S.sport; if(cur===sp) return fn(); const existed = !!S.other[sp]; swapData(sp); try{ return fn(); } finally { swapData(cur); if(!existed) delete S.other[sp]; } }
 async function setSport(sp){
   if(S.sport===sp) return; if(typeof W!=='undefined' && W.on){ toast('Termine la séance en cours d\'abord'); return; }
   const fresh = !S.other[sp];
@@ -1293,6 +1298,10 @@ const TR_SEQ = {deb:['tAus','tNeg','tScap','tBand','tAus','tNeg','tIso','tAus','
   adv:['tPron','tWide','tSup','tClose','tNeutral','tNeg','tWide','tPron','tIso','tSup']};
 const TR_LVL = {deb:'Tu ne fais pas encore (ou 1–2) tractions : australiennes, négatives, élastique.', int:'3 à 8 tractions d\'affilée : vraies tractions, prises variées.', adv:'Plus de 8 tractions : prises exigeantes, tempo lent, repos courts.'};
 function isTr(){ return S.sport==='tractions'; }
+// Tractions 1 jour sur 2 (à partir du jour de départ, ou du jour choisi avec « Séance aujourd'hui »)
+function trIsDay(k=today()){ const a = S.trAnchor || S.startDate || today(); return ((diffDays(a, k) % 2) + 2) % 2 === 0; }
+function trRest(k=today()){ return isTr() && !trIsDay(k); }
+function trShiftToday(){ S.trAnchor = today(); if(!S.startDate) S.startDate = today(); save(); renderAll(); renderSession(); toast('Séance de tractions aujourd\'hui ✓'); }
 function trTarget(k=today()){ const st = TR_START[S.level]||20, d = Math.min(90, Math.max(1, dayNum(k))); return Math.round((st + (50-st)*(d-1)/89)/5)*5; }
 function trBlocks(k=today()){ const n = Math.max(3, trTarget(k)/5), seq = TR_SEQ[S.level]||TR_SEQ.int, off = Math.max(0, dayNum(k)-1)%seq.length; return Array.from({length:n}, (_,i)=>({v:seq[(i+off)%seq.length], reps:5})); }
 const noun = (cap) => isTr() ? (cap?'Tractions':'tractions') : (cap?'Pompes':'pompes');
@@ -1341,8 +1350,9 @@ const recTotal = r => recPlan(r) + recExtra(r);
 function dayNum(k=today()){ if(!S.startDate) return 1; return diffDays(S.startDate,k)+1; }
 function streak(){
   let k = today(), n = 0;
-  if(!(S.days[k]&&S.days[k].completed)) k = addDays(k,-1);
-  while(S.days[k] && S.days[k].completed){ n++; k = addDays(k,-1); }
+  const ok = x => S.days[x] && S.days[x].completed;
+  if(!ok(k)) k = addDays(k,-1);
+  for(let g=0; g<400; g++){ if(ok(k)){ n++; } else if(!trRest(k)) break; k = addDays(k,-1); }
   return n;
 }
 function bestStreak(){
@@ -2223,35 +2233,52 @@ function chipsHTML(m){ return m.map(x=>`<span class="chip">${MUSCLES[x]}</span>`
 
 var CALM=null;
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function calInfo(sp){
+  const info = withSport(sp, ()=>({has: sp===S.sport || !!S.startDate || Object.keys(S.days).length>0, start:S.startDate}));
+  return {has:info.has, start:info.start, stat: dk=>withSport(sp, ()=>{
+    const st = S.startDate || today(), r = S.days[dk], tk = today(), i = diffDays(st, dk);
+    if(i<0 || i>89) return r && recTotal(r)>0 ? 'part' : 'out';
+    if(sp==='tractions' && !trIsDay(dk)) return r && recTotal(r)>0 ? 'part' : 'rest';
+    if(r && r.completed) return 'done'; if(r && recTotal(r)>0) return 'part'; if(dk<tk) return 'miss'; return 'todo'; })};
+}
+const CALC = {P:{done:'#FACC15', part:'#6b5a1a', miss:'#2b1416', todo:'#1d1d22', rest:'#141417', out:'#111114'}, T:{done:'#38BDF8', part:'#1d4b5e', miss:'#2b1416', todo:'#16303d', rest:'#141417', out:'#111114'}};
 function renderCal(k){
-  k = k || today(); const start = S.startDate || k, end = addDays(start,89);
+  k = k || today();
+  const P = calInfo('pompes'), T = calInfo('tractions'), both = T.has;
+  const sP = P.start || k, sT = T.start || k, start = both && sT<sP ? sT : sP, end = [addDays(sP,89), both ? addDays(sT,89) : null].filter(Boolean).sort().pop();
   const months = []; { let y=+start.slice(0,4), m=+start.slice(5,7); const ey=+end.slice(0,4), em=+end.slice(5,7); while(y<ey || (y===ey && m<=em)){ months.push([y,m]); m++; if(m>12){m=1;y++;} } }
   if(CALM===null || CALM<0 || CALM>=months.length){ const ky=+k.slice(0,4), km=+k.slice(5,7); CALM = Math.max(0, months.findIndex(([y,m])=>y===ky&&m===km)); if(k>end) CALM = months.length-1; }
   const [y,m] = months[CALM], pad=n=>String(n).padStart(2,'0');
   const first = new Date(y,m-1,1), nd = new Date(y,m,0).getDate(), off = (first.getDay()+6)%7;
   let h = '<div class="calhd">'+['L','M','M','J','V','S','D'].map(d=>`<span>${d}</span>`).join('')+'</div><div class="calg">';
   for(let i=0;i<off;i++) h += '<i></i>';
-  let inProg = 0, doneM = 0;
+  let dP = 0, dT = 0;
   for(let d=1; d<=nd; d++){
-    const dk = `${y}-${pad(m)}-${pad(d)}`, i = diffDays(start, dk);
-    if(i<0 || i>89){ h += `<i class="out">${d}</i>`; continue; }
-    inProg++; const r = S.days[dk]; let cl = '';
-    if(r && r.completed){ cl='done'; doneM++; } else if(r && recTotal(r)>0) cl='part'; else if(dk<k) cl='miss';
-    if(dk===k) cl += ' today';
-    if(+S.settings.mobEvery>0 && (i+1)%(+S.settings.mobEvery)===0) cl += ' mob';
-    h += `<div class="${cl}" data-k="${dk}" role="button" aria-label="Jour ${i+1}"><b>${d}</b><small>J${i+1}</small></div>`;
+    const dk = `${y}-${pad(m)}-${pad(d)}`, a = P.stat(dk), b = both ? T.stat(dk) : a;
+    if(a==='out' && (!both || b==='out')){ h += `<i class="out">${d}</i>`; continue; }
+    if(a==='done') dP++; if(both && b==='done') dT++;
+    const ca = CALC.P[a], cb = both ? CALC.T[b] : ca, bg = both ? `linear-gradient(135deg, ${ca} 0 50%, ${cb} 50% 100%)` : ca;
+    const lt = (a==='done') || (both && b==='done'), dark = a==='done' && (!both || b==='done');
+    const i = diffDays(sP, dk), mob = +S.settings.mobEvery>0 && i>=0 && (i+1)%(+S.settings.mobEvery)===0;
+    const lab = `${d} : pompes ${({done:'validé',part:'partiel',miss:'manqué',todo:'à faire',rest:'repos',out:'—'})[a]}${both?`, tractions ${({done:'validé',part:'partiel',miss:'manqué',todo:'à faire',rest:'repos',out:'—'})[b]}`:''}`;
+    h += `<div class="${dk===k?'today':''} ${mob?'mob':''} ${dark?'dk':''} ${lt&&!dark?'half':''}" style="background:${bg}" data-k="${dk}" role="button" aria-label="${lab}"><b>${d}</b>${i>=0&&i<90?`<small>J${i+1}</small>`:''}</div>`;
   }
   h += '</div>';
-  $('#calNav').innerHTML = `<button class="calbtn" id="calPrev" ${CALM===0?'disabled':''} aria-label="Mois précédent">‹</button><div class="calt"><b>${MOIS[m-1]} ${y}</b><span>Mois ${CALM+1}/${months.length} · ${doneM}/${inProg} jours validés</span></div><button class="calbtn" id="calNext" ${CALM===months.length-1?'disabled':''} aria-label="Mois suivant">›</button>`;
+  const sum = both ? `Pompes ${dP} · Tractions ${dT} jours validés` : `${dP} jours validés`;
+  $('#calNav').innerHTML = `<button class="calbtn" id="calPrev" ${CALM===0?'disabled':''} aria-label="Mois précédent">‹</button><div class="calt"><b>${MOIS[m-1]} ${y}</b><span>${sum}</span></div><button class="calbtn" id="calNext" ${CALM===months.length-1?'disabled':''} aria-label="Mois suivant">›</button>`;
   $('#cal').innerHTML = h;
   $$('#cal div[data-k]').forEach(c=>c.onclick=()=>openDay(c.dataset.k));
   $('#calPrev').onclick = ()=>{ if(CALM>0){ CALM--; renderCal(); } };
   $('#calNext').onclick = ()=>{ if(CALM<months.length-1){ CALM++; renderCal(); } };
+  const lg = $('#calLeg'); if(lg) lg.innerHTML = both
+    ? `<span><i style="background:#FACC15"></i>Pompes</span><span><i style="background:#38BDF8"></i>Tractions</span><span><i style="background:linear-gradient(135deg,#FACC15 0 50%,#38BDF8 50%)"></i>Les deux</span><span><i style="background:#6b5a1a"></i>Partiel</span><span><i style="background:#2b1416"></i>Manqué</span><span><i style="background:#141417;box-shadow:inset 0 0 0 1px #2a2a31"></i>Repos</span>`
+    : `<span><i style="background:var(--y)"></i>Validé</span><span><i style="background:#6b5a1a"></i>Partiel</span><span><i style="background:#2b1416"></i>Manqué</span><span><i style="background:#17171b;box-shadow:0 0 0 1.5px var(--y)"></i>Aujourd'hui</span>`;
 }
 var HF = {key:null};
 var H3 = {home:null, spl:null, homeFail:false};
 window.addEventListener('h3ready', ()=>{ H3.homeFail = false; HF.key = null; if(cur==='home') renderHome(); });
 function make3D(cv, opt){ try{ if(!window.Human3D || !cv) return null; const t = document.createElement('canvas'); if(!(t.getContext('webgl2') || t.getContext('webgl'))) return null; return new Human3D(cv, opt); }catch(e){ return null; } }
+function restCardHTML(){ return `<div class="th"><b>Tractions · jour de repos 😴</b><span class="tag g">1 jour sur 2</span></div><p class="fmt-note" style="margin:6px 0 10px">Les dorsaux et les biceps récupèrent aujourd'hui : prochaine séance <b>demain</b>. Tu peux quand même noter des séries en plus.</p><button class="btn btn-g btn-s trnow">Faire la séance aujourd'hui quand même</button>`; }
 function renderHome(){
   renderExtra('#homeExtra'); bindSportSw($('#sportSwHome'));
   const k = today(), n = dayNum(k), rec = S.days[k], tg = target();
@@ -2276,7 +2303,8 @@ function renderHome(){
     let top = true; try{ top = window.top === window; }catch(e){ top = false; }
     if(ios && !standalone && top && !S.iosHide){ b.style.display = 'flex'; b.innerHTML = `<span style="font-size:26px">📲</span><div><b>Installer P90D sur ton iPhone</b>Touche le bouton Partager <span style="font-size:15px">⬆︎</span> puis « Sur l'écran d'accueil ».</div><button class="x" id="iosX" aria-label="Masquer">✕</button>`; $('#iosX').onclick = ()=>{ S.iosHide = true; save(); b.style.display = 'none'; }; }
     else b.style.display = 'none'; }
-  { const jr2 = modeFor()==='journee'; $('#homeDay').style.display = jr2 ? 'block' : 'none'; $('#todayCard').style.display = jr2 ? 'none' : 'block'; $('#homeStart').style.display = jr2 ? 'none' : 'flex'; if(jr2) renderDayView(buildPlan(), rec, '#homeDay', true); }
+  { const jr2 = modeFor()==='journee', rest = trRest(); $('#homeDay').style.display = jr2 && !rest ? 'block' : 'none'; $('#todayCard').style.display = jr2 && !rest ? 'none' : 'block'; $('#homeStart').style.display = jr2 || rest ? 'none' : 'flex'; if(jr2 && !rest) renderDayView(buildPlan(), rec, '#homeDay', true);
+    if(rest){ $('#todayCard').innerHTML = restCardHTML(); const b = $('#todayCard .trnow'); if(b) b.onclick = trShiftToday; } }
   if(modeFor()==='journee'){ const pl = buildPlan(), n = pl.length; const sd = [0,1,2].filter(si=>{ const idx = pl.map((b,i)=>i).filter(i=>slotOf(i,n)===si); return idx.length && idx.every(i=>rec&&rec.done&&(rec.done[i]||0)>=pl[i].reps); }).length;
     $('#homeStart').innerHTML = rec&&rec.completed ? `✅ Journée validée — ${tg}/${tg}` : `☀️ Mes séries du jour · ${sd}/3 moments validés`; }
   else $('#homeStart').innerHTML = rec&&rec.completed ? '✓ Séance du jour validée — refaire' : (recTotal(rec)>0 ? '▶ Reprendre la séance' : '▶ Démarrer la séance du jour');
@@ -2301,9 +2329,11 @@ function renderSession(){
   const pp = progPhase();
   const aj = pp && !pp.deload ? autoAdj() : 0;
   $('#progCard').innerHTML = pp ? `<div class="progc"><div class="ph3">${PROG.map(x=>`<i class="${pp.deload ? (x.to<dayNum()?'on':'') : (x.n<=pp.n?'on':'')}"></i>`).join('')}</div><div class="t"><b>${pp.deload?'🧘':'📈'} ${pp.deload?'':`Bloc ${pp.n}/6 · `}${pp.name}</b><small>${pp.deload?`Jour ${pp.from}`:`Jours ${pp.from}–${pp.to}`} · ${pp.desc}${aj>0?' <b style="color:var(--c-eff)">· Séances jugées faciles : variantes durcies ⚡</b>':aj<0?' <b style="color:var(--c-ctrl)">· Séances jugées très dures : allégé</b>':''}</small></div></div>` : '';
-  $('#intenseView').style.display = jr ? 'none' : 'block';
-  $('#dayView').style.display = jr ? 'block' : 'none';
-  if(jr) renderDayView(plan, rec, '#dayView');
+  const rest = trRest();
+  $('#intenseView').style.display = jr || rest ? 'none' : 'block';
+  $('#dayView').style.display = jr || rest ? 'block' : 'none';
+  if(rest){ $('#dayView').innerHTML = `<div class="card">${restCardHTML()}</div>`; $('#dayView .trnow').onclick = trShiftToday; }
+  else if(jr) renderDayView(plan, rec, '#dayView');
   $('#planRest').textContent = restSec()+' s';
   { const f = currentFormat(), pp2 = progPhase(); $('#optsSum').textContent = `${isTr()?noun(true):(f?f.label:'Perso')} · ${LEVELS[S.level].name}${pp2?` · ${pp2.deload?'Récup':'Bloc '+pp2.n+'/6'}`:''}`; }
   $$('#planLvlSeg button').forEach(b=>{ b.classList.toggle('on', b.dataset.k===S.level); b.onclick = ()=>{ S.level = b.dataset.k; save(); renderSession(); renderHome(); toast(`Niveau : ${LEVELS[S.level].name}${W.on?' (prochaine séance)':''}`); }; });
@@ -2584,6 +2614,11 @@ function setDone(k, idxs, on){
   if(rec.completed && !was) toast(k===today() ? 'Journée validée 🏆' : 'Journée validée après coup ✅');
 }
 function openDay(k){
+  if(trRest(k)){ const tk = today();
+    $('#dayBody').innerHTML = `<div class="grab"></div><div class="dhead"><div><small>Tractions</small><h3>${parseKey(k).toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})}</h3></div><span class="dst">Repos</span></div>
+      <p class="fmt-note">Jour de repos pour les tractions (1 jour sur 2).</p>${k<=tk ? '<div id="dayExtra" style="margin-top:12px"></div>' : ''}<div class="sp8"></div><button class="btn btn-g btn-s" id="dayClose">Fermer</button>`;
+    $('#dayClose').onclick = closeDay; if($('#dayExtra')) renderExtra('#dayExtra', k);
+    const same = DAYK===k && $('#dayModal').classList.contains('on'); DAYK = k; $('#dayModal').classList.add('on'); if(!same) $('#dayBody').scrollTop = 0; return; }
   const plan = buildPlan(k), n = plan.length, r = S.days[k], tk = today(), dn = Math.max(1, dayNum(k));
   const ph = progPhase(k), mob = isMobDay(k), tg = plan.reduce((a,b)=>a+b.reps,0);
   const dur = Math.round((plan.reduce((a,b)=>a+b.reps*b.tempo.reduce((x,y)=>x+y,0),0) + restSec()*(n-1))/60);
